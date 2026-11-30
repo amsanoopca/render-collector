@@ -1,0 +1,20 @@
+# Monthly storage cleanup (1st of the month, 15:00 UTC): delete idle Kaggle <repo>-src datasets with all their old versions.
+# The next render of each project recreates its dataset. Public repo = no Actions minutes used. See maintain.py.
+name: Monthly storage cleanup
+on:
+  schedule:
+    - cron: "0 15 1 * *"
+  workflow_dispatch:
+
+concurrency: collect
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q kaggle
+      - run: python maintain.py | tee -a "$GITHUB_STEP_SUMMARY"
