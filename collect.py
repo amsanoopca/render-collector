@@ -15,7 +15,10 @@ def run(cmd, **kw):
 
 
 def kernels():
-    out = run(["kaggle", "kernels", "list", "--mine", "--csv", "--page-size", "100"]).stdout
+    r = run(["kaggle", "kernels", "list", "--mine", "--csv", "--page-size", "100"])
+    out = r.stdout
+    if r.returncode or "ref" not in out:          # no Kaggle access: stop without touching the saved state
+        sys.exit(f"Kaggle list failed (secret KAGGLE_API_TOKEN set?): {r.stderr.strip()[-200:]}")
     rows = list(csv.DictReader(io.StringIO(out[out.find("ref"):])))
     return [r for r in rows if r["ref"].endswith("-render") and r["ref"].split("/")[-1] not in SKIP]
 
