@@ -2,7 +2,7 @@
 name: Collect renders
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "7,17,27,37,47,57 * * * *"   # every 10 min, off the busy :00 slots
   workflow_dispatch:
 
 concurrency: collect
